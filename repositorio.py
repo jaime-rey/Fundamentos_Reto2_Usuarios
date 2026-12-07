@@ -12,6 +12,35 @@ from datetime import date
 from modelo import Cliente, Empleado
 from puesto_empleado import PuestoEmpleado
 
+# Consultas base: devuelven las columnas en el orden del constructor de cada
+# clase. Se completan con un WHERE distinto según la búsqueda.
+SELECT_CLIENTE = (
+    "SELECT p.dni, p.nombre, p.primer_apellido, p.segundo_apellido, p.edad,"
+    " p.email, p.telefono, c.ciudad_cliente, c.fecha_alta_cliente"
+    " FROM Persona p JOIN Cliente c ON c.dni = p.dni"
+)
+SELECT_EMPLEADO = (
+    "SELECT p.dni, p.nombre, p.primer_apellido, p.segundo_apellido, p.edad,"
+    " p.email, p.telefono, e.salario_empleado, e.puesto_empleado"
+    " FROM Persona p JOIN Empleado e ON e.dni = p.dni"
+)
+
+
+def fila_a_cliente(fila: tuple) -> Cliente:
+    """Convierte una fila de SELECT_CLIENTE en un objeto Cliente."""
+    (dni, nombre, primer_apellido, segundo_apellido, edad, email, telefono,
+     ciudad, fecha_texto) = fila
+    return Cliente(dni, nombre, primer_apellido, segundo_apellido, edad, email,
+                   telefono, ciudad, date.fromisoformat(fecha_texto))
+
+
+def fila_a_empleado(fila: tuple) -> Empleado:
+    """Convierte una fila de SELECT_EMPLEADO en un objeto Empleado."""
+    (dni, nombre, primer_apellido, segundo_apellido, edad, email, telefono,
+     salario, puesto) = fila
+    return Empleado(dni, nombre, primer_apellido, segundo_apellido, edad, email,
+                    telefono, salario, PuestoEmpleado(puesto))
+
 
 def insertar_cliente(conexion: sqlite3.Connection, cliente: Cliente) -> None:
     """Guarda un cliente nuevo (sus datos de Persona y de Cliente).
@@ -56,18 +85,9 @@ def obtener_cliente(conexion: sqlite3.Connection, dni: str) -> Cliente | None:
         El cliente, o None si no existe ningún cliente con ese DNI.
     """
     fila = conexion.execute(
-        "SELECT p.dni, p.nombre, p.primer_apellido, p.segundo_apellido, p.edad,"
-        " p.email, p.telefono, c.ciudad_cliente, c.fecha_alta_cliente"
-        " FROM Persona p JOIN Cliente c ON c.dni = p.dni"
-        " WHERE p.dni = ?",
-        (dni.strip().upper(),),
+        f"{SELECT_CLIENTE} WHERE p.dni = ?", (dni.strip().upper(),)
     ).fetchone()
-    if fila is None:
-        return None
-    (dni, nombre, primer_apellido, segundo_apellido, edad, email, telefono,
-     ciudad, fecha_texto) = fila
-    return Cliente(dni, nombre, primer_apellido, segundo_apellido, edad, email,
-                   telefono, ciudad, date.fromisoformat(fecha_texto))
+    return None if fila is None else fila_a_cliente(fila)
 
 
 def actualizar_cliente(conexion: sqlite3.Connection, cliente: Cliente) -> bool:
@@ -176,18 +196,9 @@ def obtener_empleado(conexion: sqlite3.Connection, dni: str) -> Empleado | None:
         El empleado, o None si no existe.
     """
     fila = conexion.execute(
-        "SELECT p.dni, p.nombre, p.primer_apellido, p.segundo_apellido, p.edad,"
-        " p.email, p.telefono, e.salario_empleado, e.puesto_empleado"
-        " FROM Persona p JOIN Empleado e ON e.dni = p.dni"
-        " WHERE p.dni = ?",
-        (dni.strip().upper(),),
+        f"{SELECT_EMPLEADO} WHERE p.dni = ?", (dni.strip().upper(),)
     ).fetchone()
-    if fila is None:
-        return None
-    (dni, nombre, primer_apellido, segundo_apellido, edad, email, telefono,
-     salario, puesto) = fila
-    return Empleado(dni, nombre, primer_apellido, segundo_apellido, edad, email,
-                   telefono, salario, PuestoEmpleado(puesto))
+    return None if fila is None else fila_a_empleado(fila)
 
 
 def actualizar_empleado(conexion: sqlite3.Connection, empleado: Empleado) -> bool:
