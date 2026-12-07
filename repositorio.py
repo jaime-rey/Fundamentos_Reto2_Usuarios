@@ -9,7 +9,7 @@ datos nunca se mezclen con el texto del SQL.
 import sqlite3
 from datetime import date
 
-from modelo import Cliente, Empleado
+from modelo import Cliente, Empleado, Persona
 from puesto_empleado import PuestoEmpleado
 
 # Consultas base: devuelven las columnas en el orden del constructor de cada
@@ -46,24 +46,19 @@ def insertar_cliente(conexion: sqlite3.Connection, cliente: Cliente) -> None:
     """Guarda un cliente nuevo (sus datos de Persona y de Cliente).
 
     Las dos inserciones van en una transacción: o se guardan las dos o
-    ninguna, para que nunca quede una persona a medias.
+    ninguna, para que nunca quede una persona a medias. Si la persona ya
+    existe como empleado, se actualizan sus datos y se añade como cliente.
 
     Args:
         conexion: Conexión abierta con la base de datos.
         cliente: Cliente ya validado por el modelo.
 
     Raises:
-        ValueError: Si el DNI o el email ya existen.
+        ValueError: Si ya es cliente o el email lo usa otra persona.
     """
     try:
         with conexion:  # transacción: commit si va bien, rollback si falla
-            conexion.execute(
-                "INSERT INTO Persona (dni, nombre, primer_apellido, segundo_apellido,"
-                " edad, email, telefono) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (cliente.dni, cliente.nombre, cliente.primer_apellido,
-                 cliente.segundo_apellido, cliente.edad, cliente.email,
-                 cliente.telefono),
-            )
+            _guardar_persona(conexion, cliente)
             conexion.execute(
                 "INSERT INTO Cliente (dni, ciudad_cliente, fecha_alta_cliente)"
                 " VALUES (?, ?, ?)",
@@ -159,22 +154,19 @@ def borrar_cliente(conexion: sqlite3.Connection, dni: str) -> bool:
 def insertar_empleado(conexion: sqlite3.Connection, empleado: Empleado) -> None:
     """Guarda un empleado nuevo (sus datos de Persona y de Empleado).
 
+    Si la persona ya existe como cliente, se actualizan sus datos y se
+    añade como empleado.
+
     Args:
         conexion: Conexión abierta con la base de datos.
         empleado: Empleado ya validado por el modelo.
 
     Raises:
-        ValueError: Si el DNI o el email ya existen.
+        ValueError: Si ya es empleado o el email lo usa otra persona.
     """
     try:
         with conexion:
-            conexion.execute(
-                "INSERT INTO Persona (dni, nombre, primer_apellido, segundo_apellido,"
-                " edad, email, telefono) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (empleado.dni, empleado.nombre, empleado.primer_apellido,
-                 empleado.segundo_apellido, empleado.edad, empleado.email,
-                 empleado.telefono),
-            )
+            _guardar_persona(conexion, empleado)
             conexion.execute(
                 "INSERT INTO Empleado (dni, salario_empleado, puesto_empleado)"
                 " VALUES (?, ?, ?)",
@@ -267,11 +259,32 @@ def borrar_empleado(conexion: sqlite3.Connection, dni: str) -> bool:
     return True
 
 
+def _guardar_persona(conexion: sqlite3.Connection, persona: Persona) -> None:
+    """Inserta los datos de Persona o, si ese DNI ya existe, los actualiza.
+
+    Así una persona que ya es cliente puede darse de alta como empleado (y
+    al revés) sin repetir sus datos comunes.
+    """
+    conexion.execute(
+        "INSERT INTO Persona (dni, nombre, primer_apellido, segundo_apellido,"
+        " edad, email, telefono) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        " ON CONFLICT (dni) DO UPDATE SET nombre = excluded.nombre,"
+        " primer_apellido = excluded.primer_apellido,"
+        " segundo_apellido = excluded.segundo_apellido, edad = excluded.edad,"
+        " email = excluded.email, telefono = excluded.telefono",
+        (persona.dni, persona.nombre, persona.primer_apellido,
+         persona.segundo_apellido, persona.edad, persona.email,
+         persona.telefono),
+    )
+
+
 def _traducir_error(error: sqlite3.IntegrityError) -> str:
     """Convierte un error de SQLite en un mensaje comprensible."""
     texto = str(error)
-    if "Persona.dni" in texto or "Cliente.dni" in texto or "Empleado.dni" in texto:
-        return "Ya existe una persona con ese DNI."
+    if "Cliente.dni" in texto:
+        return "Ya existe un cliente con ese DNI."
+    if "Empleado.dni" in texto:
+        return "Ya existe un empleado con ese DNI."
     if "Persona.email" in texto:
         return "Ya existe una persona con ese email."
     return f"Los datos no cumplen las reglas de la base de datos ({texto})."

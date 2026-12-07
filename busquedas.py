@@ -1,8 +1,9 @@
-"""Búsquedas filtradas de clientes y empleados.
+"""Listados y búsquedas filtradas de clientes y empleados.
 
-Cada función ejecuta un SELECT con un WHERE distinto y devuelve una lista
-de objetos del modelo (vacía si no hay resultados), ordenada por apellidos
-y nombre.
+Cada función ejecuta un SELECT (los listados sin filtro, las búsquedas con
+un WHERE distinto) y devuelve una lista de objetos del modelo, vacía si no
+hay resultados. Se ordena por apellidos y nombre, salvo la búsqueda por
+salario, que ordena de menor a mayor salario.
 """
 
 import sqlite3
@@ -13,6 +14,32 @@ from repositorio import (SELECT_CLIENTE, SELECT_EMPLEADO, fila_a_cliente,
                          fila_a_empleado)
 
 ORDEN = " ORDER BY p.primer_apellido, p.segundo_apellido, p.nombre"
+
+
+def listar_clientes(conexion: sqlite3.Connection) -> list[Cliente]:
+    """Devuelve todos los clientes.
+
+    Args:
+        conexion: Conexión abierta con la base de datos.
+
+    Returns:
+        Lista con todos los clientes.
+    """
+    filas = conexion.execute(SELECT_CLIENTE + ORDEN).fetchall()
+    return [fila_a_cliente(fila) for fila in filas]
+
+
+def listar_empleados(conexion: sqlite3.Connection) -> list[Empleado]:
+    """Devuelve todos los empleados.
+
+    Args:
+        conexion: Conexión abierta con la base de datos.
+
+    Returns:
+        Lista con todos los empleados.
+    """
+    filas = conexion.execute(SELECT_EMPLEADO + ORDEN).fetchall()
+    return [fila_a_empleado(fila) for fila in filas]
 
 
 def buscar_clientes_por_ciudad(conexion: sqlite3.Connection,

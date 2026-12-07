@@ -6,21 +6,20 @@ Desarrollo de Aplicaciones Multiplataforma).
 Sistema de gestión de clientes y empleados con programación orientada a
 objetos en Python y persistencia en una base de datos SQLite.
 
-> **Estado:** en desarrollo. Terminados el modelo de clases, el diagrama,
-> la base de datos, las operaciones CRUD y las búsquedas. Pendientes: el
-> menú de consola y los datos de prueba.
-
 ## Estructura
 
 | Fichero | Contenido |
 |---|---|
+| `main.py` | Programa principal: menú de consola |
+| `entrada.py` | Lectura segura de datos por teclado |
 | `modelo.py` | Clases `Persona`, `Cliente` y `Empleado` (herencia y encapsulamiento, con validación de datos) |
 | `puesto_empleado.py` | Enum `PuestoEmpleado` con los puestos posibles |
 | `constantes.py` | Valores fijos: salario mínimo y rutas de la base de datos |
 | `esquema.sql` | Script `CREATE TABLE` de las tablas y sus restricciones |
 | `bd.py` | Conexión con SQLite y creación de las tablas |
 | `repositorio.py` | Operaciones CRUD: insertar, obtener, actualizar y borrar clientes y empleados |
-| `busquedas.py` | Búsquedas filtradas: por ciudad, por puesto, por rango de salario y por nombre |
+| `datos_prueba.py` | Vuelve a crear `usuarios.db` con registros de prueba |
+| `busquedas.py` | Listados de todos los clientes o empleados y búsquedas filtradas: por ciudad, por puesto, por rango de salario y por nombre |
 | `diagrama_clases.mmd` | Diagrama de clases en Mermaid (código fuente) |
 | `diagrama_clases.png` | Diagrama de clases en imagen |
 
@@ -41,11 +40,20 @@ tablas se hacen dentro de una transacción.
 
 Requiere Python 3.10 o superior. No necesita librerías externas.
 
-Para crear la base de datos vacía (`usuarios.db`, junto al código):
+```
+python main.py
+```
+
+La primera vez se crea la base de datos `usuarios.db` junto al código.
+
+Para empezar con datos de prueba (7 clientes y 6 empleados ficticios, uno
+de ellos cliente y empleado a la vez):
 
 ```
-python bd.py
+python datos_prueba.py
 ```
+
+Ojo: borra el contenido actual de `usuarios.db`.
 
 ## Diagrama de clases
 
