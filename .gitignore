@@ -1,0 +1,13 @@
+# Entorno virtual de Python
+.venv/
+
+# Ficheros compilados de Python
+__pycache__/
+*.pyc
+
+# Configuración del IDE (PyCharm / VS Code)
+.idea/
+.vscode/
+
+# Cachés de herramientas
+.mypy_cache/
