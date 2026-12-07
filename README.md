@@ -6,17 +6,46 @@ Desarrollo de Aplicaciones Multiplataforma).
 Sistema de gestión de clientes y empleados con programación orientada a
 objetos en Python y persistencia en una base de datos SQLite.
 
-> **Estado:** en desarrollo. Terminados el modelo de clases y el diagrama de clases.
+> **Estado:** en desarrollo. Terminados el modelo de clases, el diagrama,
+> la base de datos, las operaciones CRUD y las búsquedas. Pendientes: el
+> menú de consola y los datos de prueba.
 
 ## Estructura
 
 | Fichero | Contenido |
 |---|---|
-| `modelo.py` | Clases `Persona`, `Cliente` y `Empleado` (herencia y encapsulamiento) |
+| `modelo.py` | Clases `Persona`, `Cliente` y `Empleado` (herencia y encapsulamiento, con validación de datos) |
 | `puesto_empleado.py` | Enum `PuestoEmpleado` con los puestos posibles |
-| `constantes.py` | Valores fijos de la aplicación |
+| `constantes.py` | Valores fijos: salario mínimo y rutas de la base de datos |
+| `esquema.sql` | Script `CREATE TABLE` de las tablas y sus restricciones |
+| `bd.py` | Conexión con SQLite y creación de las tablas |
+| `repositorio.py` | Operaciones CRUD: insertar, obtener, actualizar y borrar clientes y empleados |
+| `busquedas.py` | Búsquedas filtradas: por ciudad, por puesto, por rango de salario y por nombre |
 | `diagrama_clases.mmd` | Diagrama de clases en Mermaid (código fuente) |
 | `diagrama_clases.png` | Diagrama de clases en imagen |
+
+## Base de datos
+
+Una tabla por clase: `Persona` guarda los datos comunes y `Cliente` y
+`Empleado` los propios de cada uno. Su clave primaria (`dni`) es también
+clave foránea hacia `Persona`, con borrado en cascada. Una misma persona
+puede ser cliente y empleado a la vez.
+
+La integridad se protege en dos niveles: las clases de Python validan los
+datos antes de guardarlos y las tablas lo vuelven a comprobar con
+restricciones `NOT NULL`, `UNIQUE`, `CHECK` y `FOREIGN KEY`. Todas las
+consultas usan parámetros (`?`) y las operaciones que afectan a varias
+tablas se hacen dentro de una transacción.
+
+## Cómo ejecutarlo
+
+Requiere Python 3.10 o superior. No necesita librerías externas.
+
+Para crear la base de datos vacía (`usuarios.db`, junto al código):
+
+```
+python bd.py
+```
 
 ## Diagrama de clases
 
@@ -26,7 +55,7 @@ classDiagram
         -str dni
         -str nombre
         -str primer_apellido
-        -str segundo_apellido
+        -str | None segundo_apellido
         -int edad
         -str email
         -str telefono
@@ -37,8 +66,8 @@ classDiagram
         +nombre(valor: str)
         +primer_apellido() str
         +primer_apellido(valor: str)
-        +segundo_apellido() str
-        +segundo_apellido(valor: str)
+        +segundo_apellido() str | None
+        +segundo_apellido(valor: str | None)
         +edad() int
         +edad(valor: int)
         +email() str
@@ -82,7 +111,3 @@ classDiagram
     Persona <|-- Empleado
     Empleado --> PuestoEmpleado : puesto_empleado
 ```
-
-## Requisitos
-
-Python 3.10 o superior. No necesita librerías externas.

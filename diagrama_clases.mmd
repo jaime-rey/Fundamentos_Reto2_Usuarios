@@ -3,7 +3,7 @@ classDiagram
         -str dni
         -str nombre
         -str primer_apellido
-        -str segundo_apellido
+        -str | None segundo_apellido
         -int edad
         -str email
         -str telefono
@@ -14,8 +14,8 @@ classDiagram
         +nombre(valor: str)
         +primer_apellido() str
         +primer_apellido(valor: str)
-        +segundo_apellido() str
-        +segundo_apellido(valor: str)
+        +segundo_apellido() str | None
+        +segundo_apellido(valor: str | None)
         +edad() int
         +edad(valor: int)
         +email() str
