@@ -11,3 +11,6 @@ __pycache__/
 
 # Cachés de herramientas
 .mypy_cache/
+
+# Base de datos generada al ejecutar el programa
+usuarios.db

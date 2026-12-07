@@ -76,13 +76,16 @@ class Persona:
         self.__primer_apellido = _texto_obligatorio(valor, "primer apellido")
 
     @property
-    def segundo_apellido(self) -> str:
-        """Segundo apellido (obligatorio)."""
+    def segundo_apellido(self) -> str | None:
+        """Segundo apellido (no obligatorio)."""
         return self.__segundo_apellido
 
     @segundo_apellido.setter
-    def segundo_apellido(self, valor: str):
-        self.__segundo_apellido = _texto_obligatorio(valor, "segundo apellido")
+    def segundo_apellido(self, valor: str | None):
+        if valor is None or (isinstance(valor, str) and not valor.strip()):
+            self.__segundo_apellido = None
+        else:
+            self.__segundo_apellido = _texto_obligatorio(valor, "segundo apellido")
 
     @property
     def edad(self) -> int:
