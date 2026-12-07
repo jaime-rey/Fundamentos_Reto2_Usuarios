@@ -1,20 +1,25 @@
 """Conexión con la base de datos SQLite y creación de las tablas."""
 
 import sqlite3
+from pathlib import Path
 
 from constantes import RUTA_BD, RUTA_ESQUEMA, SALARIO_MINIMO
 from puesto_empleado import PuestoEmpleado
 
 
-def conectar() -> sqlite3.Connection:
+def conectar(ruta: Path | str = RUTA_BD) -> sqlite3.Connection:
     """Abre la base de datos y activa las claves foráneas.
 
     Si el fichero de la base de datos no existe, SQLite lo crea vacío.
 
+    Args:
+        ruta: Fichero de la base de datos. Por defecto, usuarios.db; los
+            tests usan ":memory:" (una base de datos temporal en memoria).
+
     Returns:
         La conexión abierta.
     """
-    conexion_sqlite = sqlite3.connect(RUTA_BD)
+    conexion_sqlite = sqlite3.connect(ruta)
     # En SQLite las claves foráneas vienen desactivadas: hay que activarlas
     # en cada conexión, o el ON DELETE CASCADE y las FOREIGN KEY no actúan.
     conexion_sqlite.execute("PRAGMA foreign_keys = ON")

@@ -20,6 +20,7 @@ objetos en Python y persistencia en una base de datos SQLite.
 | `repositorio.py` | Operaciones CRUD: insertar, obtener, actualizar y borrar clientes y empleados |
 | `datos_prueba.py` | Vuelve a crear `usuarios.db` con registros de prueba |
 | `busquedas.py` | Listados de todos los clientes o empleados y búsquedas filtradas: por ciudad, por puesto, por rango de salario y por nombre |
+| `tests/` | Tests unitarios (`unittest`) del modelo, la base de datos, el CRUD y las búsquedas |
 | `diagrama_clases.mmd` | Diagrama de clases en Mermaid (código fuente) |
 | `diagrama_clases.png` | Diagrama de clases en imagen |
 
@@ -54,6 +55,15 @@ python datos_prueba.py
 ```
 
 Ojo: borra el contenido actual de `usuarios.db`.
+
+## Tests
+
+59 tests unitarios con `unittest` (incluido en Python). Usan una base de
+datos temporal en memoria, así que no tocan `usuarios.db`:
+
+```
+python -m unittest
+```
 
 ## Diagrama de clases
 
