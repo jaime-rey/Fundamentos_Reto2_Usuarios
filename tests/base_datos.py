@@ -5,15 +5,15 @@ import unittest
 from datetime import date
 
 import bd
+import repositorio
+from constantes import LETRAS_DNI
 from modelo import Cliente, Empleado
 from puesto_empleado import PuestoEmpleado
-
-_LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE"
 
 
 def dni(numero: int) -> str:
     """Devuelve un DNI válido a partir de un número (p. ej. 1 -> 00000001R)."""
-    return f"{numero:08d}{_LETRAS_DNI[numero % 23]}"
+    return f"{numero:08d}{LETRAS_DNI[numero % 23]}"
 
 
 def cliente(numero: int, **cambios) -> Cliente:
@@ -46,6 +46,20 @@ class TestConBaseDatos(unittest.TestCase):
 
     def tearDown(self):
         self.conexion.close()
+
+    def cliente_guardado(self, numero: int) -> Cliente:
+        """Lee de la BD el cliente ``numero`` (el test falla si no existe)."""
+        leido = repositorio.obtener_cliente(self.conexion, dni(numero))
+        if leido is None:
+            self.fail(f"No existe el cliente {dni(numero)}")
+        return leido
+
+    def empleado_guardado(self, numero: int) -> Empleado:
+        """Lee de la BD el empleado ``numero`` (el test falla si no existe)."""
+        leido = repositorio.obtener_empleado(self.conexion, dni(numero))
+        if leido is None:
+            self.fail(f"No existe el empleado {dni(numero)}")
+        return leido
 
     def contar(self, tabla: str) -> int:
         """Número de filas de una tabla."""

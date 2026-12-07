@@ -14,7 +14,8 @@ class TestClientes(TestConBaseDatos):
         original = cliente(1, segundo_apellido=None)
         repositorio.insertar_cliente(self.conexion, original)
         leido = repositorio.obtener_cliente(self.conexion, dni(1).lower())
-        self.assertIsNotNone(leido)
+        if leido is None:
+            self.fail("El cliente no se ha guardado")
         self.assertEqual(leido.nombre, original.nombre)
         self.assertEqual(leido.fecha_alta_cliente, date(2025, 1, 1))
         self.assertIsNone(leido.segundo_apellido)
@@ -49,7 +50,7 @@ class TestClientes(TestConBaseDatos):
         repositorio.insertar_cliente(self.conexion, cliente(1))
         cambiado = cliente(1, ciudad_cliente="Huelva", edad=31)
         self.assertTrue(repositorio.actualizar_cliente(self.conexion, cambiado))
-        leido = repositorio.obtener_cliente(self.conexion, dni(1))
+        leido = self.cliente_guardado(1)
         self.assertEqual((leido.ciudad_cliente, leido.edad), ("Huelva", 31))
 
     def test_actualizar_inexistente(self):
@@ -60,7 +61,7 @@ class TestClientes(TestConBaseDatos):
         self.assertFalse(repositorio.actualizar_cliente(
             self.conexion, cliente(1, nombre="Otro")))
         self.assertEqual(
-            repositorio.obtener_empleado(self.conexion, dni(1)).nombre, "Luis")
+            self.empleado_guardado(1).nombre, "Luis")
 
     def test_borrar(self):
         repositorio.insertar_cliente(self.conexion, cliente(1))
@@ -78,7 +79,7 @@ class TestEmpleados(TestConBaseDatos):
         repositorio.insertar_empleado(
             self.conexion, empleado(1, salario_empleado=1900.5,
                                     puesto_empleado=PuestoEmpleado.GERENTE))
-        leido = repositorio.obtener_empleado(self.conexion, dni(1))
+        leido = self.empleado_guardado(1)
         self.assertEqual(leido.salario_empleado, 1900.5)
         self.assertIs(leido.puesto_empleado, PuestoEmpleado.GERENTE)
 
@@ -92,8 +93,8 @@ class TestEmpleados(TestConBaseDatos):
         repositorio.insertar_empleado(self.conexion, empleado(1))
         cambiado = empleado(1, puesto_empleado=PuestoEmpleado.OPERARIO)
         self.assertTrue(repositorio.actualizar_empleado(self.conexion, cambiado))
-        self.assertIs(repositorio.obtener_empleado(self.conexion, dni(1))
-                      .puesto_empleado, PuestoEmpleado.OPERARIO)
+        self.assertIs(self.empleado_guardado(1).puesto_empleado,
+                      PuestoEmpleado.OPERARIO)
 
     def test_borrar(self):
         repositorio.insertar_empleado(self.conexion, empleado(1))
@@ -115,7 +116,7 @@ class TestClienteYEmpleado(TestConBaseDatos):
         self.assertIsNotNone(repositorio.obtener_empleado(self.conexion, dni(1)))
 
     def test_el_segundo_alta_actualiza_los_datos_comunes(self):
-        self.assertEqual(repositorio.obtener_cliente(self.conexion, dni(1)).edad, 31)
+        self.assertEqual(self.cliente_guardado(1).edad, 31)
 
     def test_baja_como_empleado_conserva_el_cliente(self):
         repositorio.borrar_empleado(self.conexion, dni(1))

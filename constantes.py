@@ -8,6 +8,12 @@ from pathlib import Path
 
 SALARIO_MINIMO = 1221.0   # SMI mensual (€)
 
+# ---- DNI ----
+# La letra de control de un DNI es la que ocupa la posición (número % 23)
+# en esta cadena oficial.
+# noinspection SpellCheckingInspection
+LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE"
+
 # ---- Base de datos ----
 # Las rutas se calculan desde la carpeta de este fichero, así funcionan
 # se ejecute el programa desde donde se ejecute.

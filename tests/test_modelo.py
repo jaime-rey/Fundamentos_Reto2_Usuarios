@@ -61,10 +61,10 @@ class TestPersona(unittest.TestCase):
         for edad in [0, 150]:
             with self.subTest(edad=edad):
                 self.assertEqual(crear_persona(edad=edad).edad, edad)
-        for edad in [-1, 151, 30.5, "30", True, None]:
-            with self.subTest(edad=edad):
+        for edad_mala in [-1, 151, 30.5, "30", True, None]:
+            with self.subTest(edad=edad_mala):
                 with self.assertRaises(ValueError):
-                    crear_persona(edad=edad)
+                    crear_persona(edad=edad_mala)
 
     def test_email(self):
         self.assertEqual(crear_persona(email="a@x.es").email, "a@x.es")

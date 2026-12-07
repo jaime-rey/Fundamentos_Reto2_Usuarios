@@ -10,7 +10,7 @@ from datetime import date, datetime
 import math
 
 from puesto_empleado import PuestoEmpleado
-from constantes import SALARIO_MINIMO
+from constantes import LETRAS_DNI, SALARIO_MINIMO
 
 
 class Persona:
@@ -52,8 +52,7 @@ class Persona:
         valor = _texto_obligatorio(valor, "DNI").upper()
         if len(valor) != 9 or not valor[0:8].isdigit() or not valor[8].isalpha():
             raise ValueError("El DNI debe tener 8 números y una letra.")
-        # Letra de control: posición (número % 23) en esta cadena
-        if valor[8] != "TRWAGMYFPDXBNJZSQVHLCKE"[int(valor[0:8]) % 23]:
+        if valor[8] != LETRAS_DNI[int(valor[0:8]) % 23]:  # letra de control
             raise ValueError("La letra del DNI no es válida.")
         self.__dni = valor
 
