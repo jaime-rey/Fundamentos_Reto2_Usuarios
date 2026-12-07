@@ -23,7 +23,7 @@ class Persona:
         dni: 8 números y la letra de control.
         nombre: Nombre de pila.
         primer_apellido: Primer apellido.
-        segundo_apellido: Segundo apellido.
+        segundo_apellido: Segundo apellido (opcional: None o vacío).
         edad: Edad en años (de 0 a 150).
         email: Correo electrónico.
         telefono: Teléfono de 9 dígitos.
@@ -82,6 +82,8 @@ class Persona:
 
     @segundo_apellido.setter
     def segundo_apellido(self, valor: str | None):
+        # Opcional: si no llega nada (None o texto vacío) se guarda None,
+        # que en la base de datos se convierte en NULL
         if valor is None or (isinstance(valor, str) and not valor.strip()):
             self.__segundo_apellido = None
         else:
@@ -129,7 +131,7 @@ class Persona:
 
     def __str__(self):
         """Devuelve los datos de la persona en una línea legible."""
-        return f"DNI: {self.dni}, Nombre: {self.nombre}, Primer Apellido: {self.primer_apellido}, Segundo Apellido: {self.segundo_apellido}, Edad: {self.edad}, Email: {self.email}, Teléfono: {self.telefono}"
+        return f"DNI: {self.dni}, Nombre: {self.nombre}, Primer Apellido: {self.primer_apellido}, Segundo Apellido: {self.segundo_apellido or '-'}, Edad: {self.edad}, Email: {self.email}, Teléfono: {self.telefono}"
 
 
 class Cliente(Persona):
@@ -230,14 +232,14 @@ class Empleado(Persona):
         return f"{super().__str__()}, Salario Empleado: {self.salario_empleado:.2f} €, Puesto Empleado: {self.puesto_empleado.value}"
 
 
-def _texto_obligatorio(valor: str, campo: str) -> str:
+def _texto_obligatorio(valor: object, campo: str) -> str:
     """Comprueba que un texto no esté vacío y lo devuelve limpio.
 
     El guion bajo inicial indica que es una función de uso interno
     de este módulo.
 
     Args:
-        valor: Texto que se quiere comprobar.
+        valor: Dato que se quiere comprobar (puede llegar de cualquier tipo).
         campo: Nombre del campo, para el mensaje de error.
 
     Returns:
@@ -246,6 +248,11 @@ def _texto_obligatorio(valor: str, campo: str) -> str:
     Raises:
         ValueError: Si el valor no es un texto o está vacío.
     """
-    if not isinstance(valor, str) or not valor.strip():
+    if valor is None:
         raise ValueError(f"El campo {campo} es obligatorio.")
-    return valor.strip()
+    if not isinstance(valor, str):
+        raise ValueError(f"El campo {campo} debe ser un texto.")
+    valor = valor.strip()
+    if not valor:
+        raise ValueError(f"El campo {campo} es obligatorio.")
+    return valor
