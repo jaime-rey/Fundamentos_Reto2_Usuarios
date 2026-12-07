@@ -130,7 +130,11 @@ class Persona:
 
     def __str__(self):
         """Devuelve los datos de la persona en una línea legible."""
-        return f"DNI: {self.dni}, Nombre: {self.nombre}, Primer Apellido: {self.primer_apellido}, Segundo Apellido: {self.segundo_apellido or '-'}, Edad: {self.edad}, Email: {self.email}, Teléfono: {self.telefono}"
+        return (f"DNI: {self.dni}, Nombre: {self.nombre}, "
+                f"Primer Apellido: {self.primer_apellido}, "
+                f"Segundo Apellido: {self.segundo_apellido or '-'}, "
+                f"Edad: {self.edad}, Email: {self.email}, "
+                f"Teléfono: {self.telefono}")
 
 
 class Cliente(Persona):
@@ -146,7 +150,9 @@ class Cliente(Persona):
         ValueError: Si algún dato no es válido.
     """
 
-    def __init__(self, dni, nombre, primer_apellido, segundo_apellido, edad, email, telefono, ciudad_cliente, fecha_alta_cliente: date | None = None):
+    def __init__(self, dni, nombre, primer_apellido, segundo_apellido, edad,
+                 email, telefono, ciudad_cliente,
+                 fecha_alta_cliente: date | None = None):
         """Crea el cliente: primero los datos de Persona y luego los suyos."""
         super().__init__(dni, nombre, primer_apellido, segundo_apellido, edad, email, telefono)
         self.ciudad_cliente = ciudad_cliente
@@ -180,7 +186,9 @@ class Cliente(Persona):
 
     def __str__(self):
         """Añade a los datos de Persona la fecha de alta y la ciudad."""
-        return f"{super().__str__()}, Fecha Alta Cliente: {self.fecha_alta_cliente.strftime('%d/%m/%Y')}, Ciudad Cliente: {self.ciudad_cliente}"
+        fecha = self.fecha_alta_cliente.strftime("%d/%m/%Y")
+        return (f"{super().__str__()}, Fecha Alta Cliente: {fecha}, "
+                f"Ciudad Cliente: {self.ciudad_cliente}")
 
 
 class Empleado(Persona):
@@ -195,7 +203,8 @@ class Empleado(Persona):
         ValueError: Si algún dato no es válido.
     """
 
-    def __init__(self, dni, nombre, primer_apellido, segundo_apellido, edad, email, telefono, salario_empleado, puesto_empleado):
+    def __init__(self, dni, nombre, primer_apellido, segundo_apellido, edad,
+                 email, telefono, salario_empleado, puesto_empleado):
         """Crea el empleado: primero los datos de Persona y luego los suyos."""
         super().__init__(dni, nombre, primer_apellido, segundo_apellido, edad, email, telefono)
         self.salario_empleado = salario_empleado
@@ -209,7 +218,8 @@ class Empleado(Persona):
     @salario_empleado.setter
     def salario_empleado(self, valor: float):
         # Se descartan bool (True valdría 1) y nan / inf (no son importes)
-        if isinstance(valor, bool) or not isinstance(valor, (int, float)) or not math.isfinite(valor):
+        if (isinstance(valor, bool) or not isinstance(valor, (int, float))
+                or not math.isfinite(valor)):
             raise ValueError("El salario debe ser un número.")
         if valor < SALARIO_MINIMO:
             raise ValueError(f"El salario no puede ser inferior a {SALARIO_MINIMO:.2f} €.")
@@ -228,7 +238,9 @@ class Empleado(Persona):
 
     def __str__(self):
         """Añade a los datos de Persona el salario y el puesto."""
-        return f"{super().__str__()}, Salario Empleado: {self.salario_empleado:.2f} €, Puesto Empleado: {self.puesto_empleado.value}"
+        return (f"{super().__str__()}, "
+                f"Salario Empleado: {self.salario_empleado:.2f} €, "
+                f"Puesto Empleado: {self.puesto_empleado.value}")
 
 
 def _texto_obligatorio(valor: object, campo: str) -> str:
